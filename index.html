@@ -4,85 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hitster">
-<meta name="theme-color" content="#da121a">
-<title>Hitster Brabant Carnaval</title>
+<meta name="theme-color" content="#ffffff">
+<title>Brabant Hitster</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
-  :root { --red:#da121a; --ink:#141414; --paper:#fff; --cell:34px; }
+  :root {
+    --red:#da121a; --red-dark:#a80d13; --white:#fff; --ink:#000; --grey:#6b6b6b; --line:#e6e6e6;
+    --card:min(84vw, 52vh, 420px); --cell:calc(var(--card) / 8);
+  }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; }
+  html, body { margin:0; height:100%; background:var(--white); }
   body {
     font-family:Montserrat, system-ui, sans-serif; color:var(--ink);
-    background:
-      repeating-conic-gradient(var(--red) 0 25%, var(--paper) 0 50%) 0 0 / calc(var(--cell)*2) calc(var(--cell)*2);
-    display:flex; align-items:center; justify-content:center;
-    padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+    display:flex; flex-direction:column; min-height:100dvh;
+    padding-bottom:env(safe-area-inset-bottom);
   }
-  .card {
-    width:min(92vw, 420px); min-height:min(92vw, 420px); background:var(--paper);
-    border:2px solid var(--red); box-shadow:0 0 0 var(--cell) var(--paper);
-    padding:28px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:18px; text-align:center; position:relative;
+  .strip {
+    height:calc(var(--cell) * .5 * 2); flex:none;
+    background:repeating-conic-gradient(from 90deg, var(--red) 0 25%, var(--white) 0 50%) 0 0 / calc(var(--cell) * .5 * 2) calc(var(--cell) * .5 * 2);
+    margin-top:env(safe-area-inset-top);
   }
-  h1 { font-size:15px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; margin:0; color:var(--red); }
-  p { margin:0; font-size:15px; line-height:1.45; }
-  .muted { color:#666; font-size:13px; }
-  button {
-    font:inherit; font-weight:800; font-size:17px; border:0; border-radius:999px;
-    padding:16px 26px; background:var(--red); color:#fff; width:100%; max-width:300px; cursor:pointer;
+  main { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:20px 20px 16px; gap:18px; }
+  .top { width:100%; max-width:420px; display:flex; justify-content:space-between; align-items:baseline; font-size:14px; }
+  .brand { font-weight:800; font-size:17px; }
+  .count { color:var(--grey); font-variant-numeric:tabular-nums; }
+
+  /* ---- the card ---- */
+  .stage { perspective:1400px; flex:1; display:flex; align-items:center; }
+  .card { width:var(--card); height:var(--card); position:relative; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.3,.7,.2,1); }
+  .card.flipped { transform:rotateY(180deg); }
+  .face {
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    background:repeating-conic-gradient(from 90deg, var(--red) 0 25%, var(--white) 0 50%) 0 0 / calc(var(--cell) * 2) calc(var(--cell) * 2);
+    box-shadow:0 1px 0 rgba(0,0,0,.04), 0 18px 40px -22px rgba(120,0,0,.45);
   }
-  button.ghost { background:transparent; color:var(--ink); border:2px solid var(--ink); }
-  button.link { background:none; color:#666; font-weight:600; font-size:13px; padding:6px; width:auto; text-decoration:underline; }
-  button:disabled { opacity:.5; }
-  input {
-    font:inherit; font-size:15px; width:100%; max-width:300px; padding:12px 14px;
-    border:2px solid var(--ink); border-radius:12px;
+  .face .inner { position:absolute; background:var(--white); border:1.5px solid var(--red); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .back .inner { inset:calc(var(--cell) * 2); }
+  .front { transform:rotateY(180deg); }
+  .front .inner { inset:var(--cell); justify-content:space-between; padding:calc(var(--cell) * .38) calc(var(--cell) * .25); }
+  .front .title, .front .artist { font-size:calc(var(--card) * .047); line-height:1.3; font-weight:500; }
+  .front .year { font-size:calc(var(--card) * .2); font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .front .nr { position:absolute; right:calc(var(--cell) * .15); bottom:calc(var(--cell) * .1); font-size:10px; color:var(--grey); }
+  .q { font-size:calc(var(--card) * .2); font-weight:800; color:var(--red); line-height:1; }
+  .play {
+    width:calc(var(--cell) * 3); height:calc(var(--cell) * 3); border-radius:50%; border:0; padding:0;
+    background:var(--red); color:var(--white); display:grid; place-items:center; cursor:pointer;
   }
-  code { font-size:12px; background:#f3f3f3; padding:6px 8px; border-radius:8px; word-break:break-all; display:block; user-select:all; }
-  .big { width:132px; height:132px; border-radius:50%; font-size:46px; padding:0; display:flex; align-items:center; justify-content:center; }
-  .year { font-size:64px; font-weight:800; line-height:1; }
-  .title { font-size:18px; }
-  .artist { font-size:16px; }
-  .nr { position:absolute; top:10px; right:14px; font-size:12px; color:#999; }
-  .err { color:var(--red); font-weight:600; }
-  .row { display:flex; gap:10px; width:100%; max-width:300px; }
-  .row button { flex:1; padding:14px 10px; font-size:15px; }
-  #scanner { position:fixed; inset:0; background:#000; display:none; flex-direction:column; align-items:center; justify-content:center; z-index:5; }
+  .play:active { background:var(--red-dark); transform:scale(.96); }
+  .play svg { width:42%; height:42%; }
+  .spinner { width:calc(var(--cell) * 1.4); height:calc(var(--cell) * 1.4); border:4px solid var(--line); border-top-color:var(--red); border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ---- text + actions ---- */
+  .status { min-height:3.2em; max-width:340px; text-align:center; font-size:15px; line-height:1.45; margin:0; }
+  .status .warn { color:var(--red); font-weight:700; }
+  .status small { display:block; color:var(--grey); font-size:13px; }
+  .actions { width:100%; max-width:420px; display:flex; flex-direction:column; justify-content:flex-end; gap:10px; min-height:150px; }
+  .row { display:flex; gap:10px; }
+  .row > * { flex:1; }
+  .btn {
+    font:inherit; font-weight:700; font-size:18px; border:0; border-radius:16px; min-height:60px; padding:0 20px;
+    background:var(--red); color:var(--white); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; text-decoration:none;
+  }
+  .btn:active { background:var(--red-dark); }
+  .btn.secondary { background:var(--white); color:var(--ink); border:2px solid var(--ink); }
+  .btn.secondary:active { background:#f2f2f2; }
+  .btn.quiet { background:none; color:var(--grey); font-weight:500; font-size:14px; min-height:40px; text-decoration:underline; }
+  .btn:focus-visible, .play:focus-visible, input:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  .btn svg { width:22px; height:22px; flex:none; }
+  input { font:inherit; font-size:16px; padding:16px; border:2px solid var(--ink); border-radius:16px; width:100%; }
+  code { display:block; font-size:12px; background:#f4f4f4; padding:10px; border-radius:10px; word-break:break-all; user-select:all; -webkit-user-select:all; }
+
+  /* ---- scanner ---- */
+  #scanner { position:fixed; inset:0; background:#000; display:none; z-index:10; }
   #scanner video { width:100%; height:100%; object-fit:cover; }
-  #scanner .frame { position:absolute; width:min(70vw,300px); aspect-ratio:1; border:4px solid #fff; border-radius:18px; box-shadow:0 0 0 100vmax rgba(0,0,0,.45); }
-  #scanner .hint { position:absolute; top:calc(env(safe-area-inset-top) + 24px); color:#fff; font-weight:600; }
-  #scanner button { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 28px); width:auto; background:#fff; color:#000; }
-  .hidden { display:none !important; }
-  .eq { display:flex; gap:5px; height:28px; align-items:flex-end; }
-  .eq span { width:6px; background:var(--red); animation:eq 0.9s infinite ease-in-out; }
-  .eq span:nth-child(2){animation-delay:.15s}.eq span:nth-child(3){animation-delay:.3s}.eq span:nth-child(4){animation-delay:.45s}
-  .eq.paused span { animation-play-state:paused; }
-  @keyframes eq { 0%,100%{height:6px} 50%{height:28px} }
+  #scanner .frame {
+    position:absolute; left:50%; top:46%; width:min(72vw, 320px); aspect-ratio:1; transform:translate(-50%,-50%);
+    box-shadow:0 0 0 100vmax rgba(0,0,0,.55); border-radius:6px;
+  }
+  #scanner .frame::before {
+    content:""; position:absolute; inset:-10px; border:10px solid transparent; border-radius:10px;
+    background:repeating-conic-gradient(from 90deg, var(--red) 0 25%, var(--white) 0 50%) 0 0 / 20px 20px border-box;
+    -webkit-mask:linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+  }
+  #scanner .hint { position:absolute; left:0; right:0; top:calc(env(safe-area-inset-top) + 28px); text-align:center; color:#fff; font-weight:700; font-size:17px; }
+  #scanner .bottom { position:absolute; left:20px; right:20px; bottom:calc(env(safe-area-inset-bottom) + 24px); display:flex; justify-content:center; }
+  #scanner .btn { background:#fff; color:#000; min-width:180px; }
+
+  @media (prefers-reduced-motion: reduce) { .card { transition:none; } .spinner { animation-duration:2.4s; } }
+  @media (max-height:640px) { main { gap:12px; padding-top:12px; } .btn { min-height:54px; } }
 </style>
 </head>
 <body>
-<div class="card" id="view"></div>
+<div class="strip" aria-hidden="true"></div>
+<main>
+  <div class="top"><span class="brand">Brabant Hitster</span><span class="count" id="count"></span></div>
 
-<div id="scanner">
+  <div class="stage">
+    <div class="card" id="card">
+      <div class="face back"><div class="inner" id="slot"></div></div>
+      <div class="face front" aria-live="polite">
+        <div class="inner">
+          <span class="title" id="fTitle"></span>
+          <span class="year" id="fYear"></span>
+          <span class="artist" id="fArtist"></span>
+        </div>
+        <span class="nr" id="fNr"></span>
+      </div>
+    </div>
+  </div>
+
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="actions" id="actions"></div>
+</main>
+
+<div id="scanner" role="dialog" aria-label="Kaart scannen">
   <video id="video" playsinline muted></video>
   <div class="frame"></div>
-  <div class="hint">Richt op de QR-code</div>
-  <button id="cancelScan">Annuleren</button>
+  <div class="hint">Houd de QR-code in het kader</div>
+  <div class="bottom"><button class="btn" id="cancelScan">Annuleren</button></div>
 </div>
-<canvas id="canvas" class="hidden"></canvas>
+<canvas id="canvas" hidden></canvas>
 
 <script>
 const CARDS = {"4I07xdkqgw91HqlP4t5h9B":[1,"Kom van dat dak af",1960,"Peter Koelewijn & zijn Rockets"],"3U8afWUOcHmG7VlqvQbx4o":[2,"Brandend zand",1962,"Anneke Grönloh"],"67Wkfb6aX9bgRDAUxKDMEd":[3,"Sophietje",1965,"Johnny Lion"],"22JhRc8mXaVGXOb0MalVbQ":[4,"Ben ik te min",1967,"Armand"],"31VRNSB6FA4KP7TOkW3k3A":[5,"De troubadour",1969,"Lenny Kuhr"],"0zrx7g0WrWjDzhwfI77gTr":[6,"Huilen is voor jou te laat",1970,"Corry & de Rekels"],"5aAEt2qsQ19GNF4FTZ5S1I":[7,"Put your head on my shoulder",1971,"Albert West"],"2usCK5RsCLU8jTtQOE3QzZ":[8,"Bedankt Lieve Ouders",1972,"Vader Abraham"],"3Nh7SavT7LuKThi4O4B5Wp":[9,"Ginny come lately",1973,"Albert West"],"6jwv3RdQuL3jk9kxIPB5k5":[10,"Tell Laura I love her",1973,"Albert West"],"2H2EBZnq2FQrNPazVN9opz":[11,"Jij weet toch wel wat liefde is",1973,"Corry Konings"],"1ZYOpeZkEgk2ZVH2GIFpRk":[12,"Een lied voor kinderen",1973,"Dimitri van Toren"],"7FEW7nPIfVomhTuAQwwM7u":[13,"Hé kom aan",1973,"Dimitri van Toren"],"3q0a21nZ31rOAk5p3UQaRG":[14,"Het dorp",1974,"Wim Sonneveld"],"15We2vwTroRTeORWBcFP9E":[15,"For the good times",1975,"Albert West"],"4yaUH3iE9siIBrv5GfDe6G":[16,"Somewhere between",1975,"Tumbleweeds"],"2LGoiYKKG7xKelbd5OKT4f":[17,"Zeven dagen lang",1976,"Bots"],"3bDd6FOygQm4zYUtLPnsj3":[18,"Ik krijg een heel apart gevoel van binnen",1976,"Corry Konings"],"1sr48GPtzcjWsxqa8u1lil":[19,"Het kleine café aan de haven",1976,"Vader Abraham"],"5a9Mc40KW9OKmC4Un56eLt":[20,"Bloemetjesgordijn",1979,"Wim Kersten & de Viltjes"],"4ldOzc5zEpAgzXRDORrEB7":[21,"Brabant ge verandert",1980,"Ad de Laat"],"3xhC6V6XlBhW78ovjwzaoL":[22,"Sinds 1 Dag Of 2 (32 Jaar)",1981,"Doe Maar"],"68bqrLeV7HLXbv13Hwwbdv":[23,"Stille Willie",1981,"BB Band"],"46LNQvIkDX7hs0M466DD6h":[24,"Belle Hélène",1982,"Doe Maar"],"7tV4oNcFWW85uwKL7JPOTV":[25,"1 Nacht Alleen",1983,"Doe Maar"],"1pujuGEzMEDBxt3qW0thXC":[26,"Suzanne",1983,"VOF de Kunst"],"1tU5J8aMqCQe7WtqTkFLQL":[27,"Stiekem gedanst",1983,"Toontje Lager"],"06sDL0dFjpph6wvbAaOLPF":[28,"Als Je Wint",1984,"Herman Brood, Henny Vrienten"],"6fP2KvJXtkrjhK6hOtUiNW":[29,"Rode rozen",1984,"Jantje Koopmans"],"6c2tsIhgfVjUr3fuA969eC":[30,"My little lady",1984,"Peter Smulders"],"21HUnlwL7LJ9mDQ5vAOr8v":[31,"Give a little love",1986,"Albert West & Albert Hammond"],"7oIj1naWSVgDmruBrkT3Cw":[32,"Een kopje koffie",1987,"VOF de Kunst"],"5IyD0833vUHAZG4w2TvsVq":[33,"Mooi was die tijd",1990,"Corry Konings"],"1FuNs3aFW2N6Mf6iOad99Y":[34,"Ik zat effe nie op te lette",1990,"Bertus Staigerpaip"],"01QmoOfiZd9JAvRqJGOgOc":[35,"Roodkapje",1991,"Pater Moeskroen"],"6N5oPGUcdbngDQMm0M3uBZ":[36,"Wij zijn de jongens van de bouw",1992,"Bertus Staigerpaip"],"3LTv5uuy0h8wbpeFvqnz4r":[37,"Hela hola (tut hola)",1992,"Pater Moeskroen"],"7DGLCAl6rlruZgJamCBj7A":[38,"Gaia",1993,"Valensia"],"4LLgr1kfyUWZOTleCNUQS9":[39,"Bakkes oep ne kaai",1993,"WC Experience"],"4Fqm5rqB0WMx0hPOwgRjFr":[40,"Dreams",1994,"2 Brothers on the 4th Floor"],"4cqiLvFRDuV8ClE61eMmZx":[41,"Never alone",1994,"2 Brothers on the 4th Floor"],"5SmgLRXmz9IJZ5fRATuY40":[42,"Wonderful days",1994,"Charly Lownoise & Mental Theo"],"1ie6Sha8Z6yCBcLLP0kXoy":[43,"Als sterren aan de hemel staan",1994,"Frans Bauer"],"41Wklq87430ovCkiHchbN2":[44,"Annabel",1994,"Hans De Booij"],"4vRrHZYRNXqV5BCn86o98W":[45,"Verloren",1995,"Frans Bauer"],"1jnUXW29r0JgYRcQmC3gIp":[46,"Het is een nacht (levensecht)",1995,"Guus Meeuwis & Vagant"],"2wY9w2X5V30IZFNh7veLig":[47,"Op rode rozen vallen tranen",1996,"Frans Bauer"],"20cYWS6DuniV1CTZboggBP":[48,"Koning Pintenman",1997,"BZB"],"6Ih2tqqNrH7y1AaqSVCcAV":[49,"Eens schijnt weer de zon",1997,"Frans Bauer & Marianne Weber"],"14EhUn7LCLgqy3j9LFUAGc":[50,"De regenboog",1997,"Frans Bauer & Marianne Weber"],"4zb9Z7g1yGEnGAro9nX6pZ":[51,"Wa ge echt vur men betekent",1997,"Marie Christien Verstraten"],"5rgTXjUWeNTEJh578O7GCc":[52,"Het dondert en het bliksemt",1998,"Guus Meeuwis"],"2GQxf3HTBOrCexkH4cqJNz":[53,"Dansen",1998,"Pater Moeskroen"],"4dM9hSSrwbvhGJvyka5mHk":[54,"Diep in mijn hart",1999,"Frans Bauer & Corry Konings"],"1nduf8eirAAiVLXoC1C7cz":[55,"Onderweg",2000,"Abel"],"2mVUjWQIo1m0uNJ45Kx0BO":[56,"De bankzitter",2000,"BZB"],"3i2ZaFbGMZmerAEoVHvsmB":[57,"De Bom",2000,"Doe Maar"],"3GZFKiGVYv3SBQ6PLf3JgF":[58,"I would stay",2000,"Krezip"],"5kYCQTVz4gO03xU2igNpD4":[59,"Nieuw Brabants volkslied",2001,"Nico van de Wetering"],"140cSu65JC8smYw53nPP0q":[60,"Ice queen",2001,"Within Temptation"],"2YY1JfaLfxICNMkX5gVXBe":[61,"Als ik haar zie",2002,"René Schuurmans"],"5pG0REmX9YSyvweu4iNkui":[62,"Hoe Lang Is Een Chinees",2003,"B.C. 't Zooike"],"17bAXD7Pw7zEWtCI46vVQf":[63,"Ik loop",2003,"Gerard van Maasakkers"],"0GiWi4EkPduFWHQyhiKpRB":[64,"Brabant",2003,"Guus Meeuwis"],"6zi0XBFKsTfnWAKr3cNyUN":[65,"Traffic",2003,"Tiësto"],"3Ekd5Xy6yKUGBjU7aTJIuH":[66,"Kamp Vught",2004,"Gerard van Maasakkers"],"6IfqAyvreVGTTzO1tr8cFM":[67,"Hela ho",2004,"René Schuurmans"],"2bxg4lOOTKN8XKIqVzmS3O":[68,"Mag ik hier rooke?",2004,"WC Experience"],"6nzQqbYuqHpTehNA1SA5kD":[69,"Een zee van tijd",2005,"BZB"],"6J1vX9N2REmUcaqnSVF5An":[70,"Echte vrienden",2005,"BZB"],"4iYf4eUjWzkQr1t1PvD39W":[71,"D'n boom",2005,"Gerard van Maasakkers"],"3HWNzYaGf9LmV6G3JYCEwS":[72,"Geef mij je angst",2005,"Guus Meeuwis"],"0LWil8xKlHXsvtqWzfIbrf":[73,"Hier heur ik thuis",2006,"Gerard van Maasakkers"],"5wYbdjKH7LshetNMJxDOTk":[74,"Jouw hand",2006,"Guus Meeuwis"],"0aHgrqI4cLNRT6cVMVcPdb":[75,"Tranen gelachen",2007,"Guus Meeuwis"],"2Ha2QI67yxdUDF4n5GTeQG":[76,"Laat de zon in je hart",2007,"René Schuurmans"],"48nZcdYDGgAzPa7PakespT":[77,"Jij en ik",2008,"Gerard van Maasakkers & Paul de Leeuw"],"68gqcRinMn2Wj461Lqnsn3":[78,"Hee gaode mee",2008,"Gerard van Maasakkers ft. Guus Meeuwis, JW Roy, Frank Lammers"],"0OBUiPoyVzUoJarBS5bDIe":[79,"Het Vliegerlied - Het is weer een mooie dag",2009,"Cafe The Block"],"6wFXD2RWM5THayMLrNmyqw":[80,"Kali",2009,"Django Wagner"],"4NH0G33zApUnRNsSK0CwuN":[81,"Sweet goodbyes",2009,"Krezip"],"1xnbXJyeHLYvpn5UVJ6h9T":[82,"Zou Zo Graag",2010,"Jurk!"],"3tPY4KB3jn9fxaxJuLLfvn":[83,"Naar Voren, Naar Achter  (Tu Tu Song) (carnavalesque)",2011,"De Alpenzusjes"],"0zLxw4Epfy2hq0Ai5iU9gT":[84,"Die mooie ogen (hebben mij bedrogen)",2011,"Django Wagner"],"3sp6JIOENaxPTH9fBH6pYv":[85,"Alleen Maar Schoenen Aan",2011,"Gebroeders Ko"],"74fTsH67QitZwe8LXhjZQf":[86,"Laat ze mar komme!",2011,"Pap en Pudding"],"6XsaCpA02AW9qQz38ogSMv":[87,"Hou me nog een keertje vast",2013,"Henk Bernard"],"1YttCaGuyv7rcrVQ0qRkhc":[88,"Vrouwkes",2013,"Snollebollekes"],"3WZeTxx0mP7zpBIqa3P4Dy":[89,"Je Hoeft Niet Naar Huis Vannacht",2013,"Starkoo"],"2SmX0P4k4xZfTJY4hn9Tjd":[90,"Brabantse laand",2013,"WC Experience"],"3u4y0qGcdNSwZeSXwNbYac":[91,"Bij ons in Brabant",2014,"René Schuurmans"],"5v3XVsqbYs9jiEYntb8tkg":[92,"Vrijdag Is Vrij",2014,"Vinzzent"],"6RwNRhTdVeZOBB9IfqkV5P":[93,"Ja ik weet ik wordt wat Ouder",2014,"Henk Bernard"],"11iIeclbEWUhkmLArE9Hr0":[94,"Treur niet (ode aan het leven)",2015,"Diggy Dex & JW Roy"],"1h4HX5PTPm72gHpTHRrB8w":[95,"Daar zijn vaders voor",2015,"Django Wagner"],"4tNl7ltIfwzkzn6OVU1Mew":[96,"Roetewisser",2015,"Fabrizio"],"1n0tTEtQ4Yog9xWnaL6LFo":[97,"Jij krijgt die lach niet van mijn gezicht",2015,"John de Bever"],"1r4B01B0IxHGd6sLVplmNP":[98,"Wakker Met Een Biertje",2015,"Lamme Frans"],"2Q0U2e6FTt7P6th0AeWLat":[99,"Als Een Komeet",2015,"Randy Watzeels"],"5EcPtaqxmPvgLcB5gRPF2j":[100,"Links Rechts",2015,"Snollebollekes"],"5rEbkJQlcKIiDEYBHE6f49":[101,"Waar Is Mustafa!?",2016,"Gullie"],"5lwLPeFUuXXcj6h5u65Qek":[102,"Lekker Pik",2017,"Buren Van De Brandweer"],"76Rw67GzTFKtSx3h0LhhiW":[103,"Duurt Te Lang",2017,"Franky B., Cooldown"],"0c3LMIwRAXU550DAhHgr07":[104,"Dochter Van De Groenteboer",2017,"Gebroeders Ko, Gerard Joling"],"0cjek5a8iuibb6rf4hdRvQ":[105,"Confetti in m'n Sokken",2017,"Gekkenhuys, Fleur"],"70WeuNTztTOfLapHa208oB":[106,"Stampen!",2017,"Herrie Hardstyles, Ponkers"],"5xSQZPqLd40jLS383GYTvP":[107,"Porseleinen Pony",2017,"Johnny Purple"],"72lQhFytmSrEVWBiYUWkcR":[108,"Ik Moet Zuipen!",2017,"PartyfrieX, Schorre Chef"],"5PTxJzao8LnJBWQohxJlVS":[109,"Deurdonderen (Happy Høken RMX)",2018,"Beatcrooks"],"2mwLt01CIpkKw4sJE1U68R":[110,"Danny's Autopaleis",2018,"Danny Panadero"],"56Y0Rk2Gguz7yqbcjAh33N":[111,"Springen",2018,"Kafke"],"6lrfM150jJY5XXTyzJQVWS":[112,"Kerstmis Tot Carnaval",2018,"Kafke, Outsiders"],"6NVcJ14ux5Ol6nGnRgtsgw":[113,"Solo!",2018,"Veul Gère"],"2WXCIYzSljqGdlHTlNkqX9":[114,"Berenklauw",2018,"Pap en Pudding"],"4kjytG7A39fdUm9Mjna0Uw":[115,"Grasmaaier",2019,"Barry Badpak, Marco Kraats, DJ Maurice"],"28KlbcqT1CzoYw04l0LSsE":[116,"Waar Is De Paracetamol",2019,"Gebroeders Ko"],"1LsZqpDhB4HNMNaSmlSGSd":[117,"Alie Exprezz",2019,"Gebroeders Rossig"],"7IQateA9fOVxLu34hy31kp":[118,"Bezopen",2019,"Gullie"],"05DgDs2vqNyzkqKJKgD2aM":[119,"De finale",2019,"Kafke"],"2Urevob1PzRlHazFLyCmaQ":[120,"Oeteldonk Met Jou",2019,"Kermit dun Kwakert, Kelsey Ikkersheim, Oeteldonk"],"3LSMYCbIGHGt3THEpLeCwT":[121,"Naar De Klote - Karnaval Festival Anthem",2019,"Mental Theo, Zany, PartyfrieX"],"6VCajmKNB1XQYh67fsLrEV":[122,"Frikandel Speciaal",2019,"Stefan en Sean, Bram Krikke"],"0sfViFcJ6Omi5fndxZgWPY":[123,"De Hut Verbouwen",2019,"Vieze Jack"],"7LEuPXQj1vxTfpdmK42DNy":[124,"Dit Is Vastelaovend",2020,"B.I.N.K."],"1FfQBZ3S6nUFmpLXz5csIJ":[125,"Un Lekker Delleke",2020,"Veul Gère"],"7K26jwuBYEodBYQCg4OymD":[126,"Ons moeder zeej nog",2021,"Jan Biggel"],"2NMZtH5aULkP1Yamf5u4GW":[127,"Steiger",2021,"Kafke, Gullie"],"2w0t47CTlqFGqJ3XDBvLes":[128,"In het wiel",2021,"Leo Alkemade"],"6micR7yOHkWinCQwIvTrBJ":[129,"Non Stop Vol D'r Op",2021,"Snollebollekes"],"6f3Slt0GbA2bPZlz0aIFXN":[130,"The Business",2021,"Tiësto"],"2GqpwS04aT8rKKHhEIRjgj":[131,"Kantelen",2022,"Feestteam"],"7v0sXJDueMuTg86sP80sG4":[132,"Lilluke Linda",2022,"Jan Biggel"],"1Va0Va4MoWxLlOv4ZSwybh":[133,"Make it a memory",2022,"Krezip & Danny Vera"],"50HzpHWXdWC9IyNSI1ss7H":[134,"Viva Cerveza",2022,"Ferry de Lits"],"1HD9v4SuIoZW0102g2Ea0L":[135,"Ik Zag Je Lopen, Je Was Bezopen",2023,"De Losse Flodders"],"1x5ooC92xQSnUVGAy4jCgM":[136,"Zwaaien",2023,"De Sfeermakers, Otto Wunderbar"],"2j8ltJtDvSmr5t3ai6LV60":[137,"Kind van de zon en de wind",2023,"Django Wagner & de Troubadours"],"3VIEbpdr64a1mNSa8MqBAm":[138,"ALL IN (Lieblingslieder)",2023,"FäaschtBänkler"],"3zqsZEpz9WwEpRixTHh9il":[139,"De Maïs Van 't Land - Høken & Hakselen Anthem",2023,"MEUK, Dansado & De Feestmeester"],"2o3ANittPBTyx9KafdQrZc":[140,"Hoe heet dat liedje?",2024,"Chris Bauer"],"3MNbwa4BHTc0nsrRnxvODI":[141,"King Van De Camping - Ferry Bouman",2024,"Frank Lammers"],"3EdVXARFyEzA98ZlpOmPP3":[142,"Lege Pullen",2024,"Jan Biggel"],"6jSvbOJNCvgeTBQS0LVlRk":[143,"Van Brabant naar Bordeaux",2024,"Kafke & Frans Bauer"],"0paJDP81roStsshafAshCj":[144,"Ratata",2024,"La Fuente"],"3exJNhGuDokcpNOnbMYSJs":[145,"Verrèktes gooje zin",2024,"Rempetemp"],"43TPlT0l0HXLtKUOUoY3gY":[146,"Baila de Gasolina",2025,"Effe Serieus"],"26ogYOxJde0p2fCkz9d1QQ":[147,"Als ik jou maar heb",2025,"Lars van Bokhoven"],"2IDAEFcOGd2RPx4STfVoCo":[148,"Meisje uit de stad",2025,"Lars van Bokhoven"],"0mrH6rhI90NeoXXhI2xT6p":[149,"De Tent Moet Op Z'n Kop - NL Versie",2025,"Likke Pêhp"],"1xS7XV1k4Q2YRldPsPswdf":[150,"Baila Baila",2025,"Mickie Krause, Lorenz Büffel, Kings of Günter, Immer Hansi"],"0mZpxIpLjzC2B8Rlk5ycR9":[151,"Brabant",2025,"WC Experience"],"71Cq3jKG4X3flSrGd4EcnE":[152,"Op Zun Kop!",2025,"CV De Wèggooiers"],"1gsSUOvZxSm87qctVi3Z52":[153,"Carnaval Op Zun Best (Hier Met Da Bier!)",2026,"Pinotello, HET POMPSTATION"],"6gtGFybqydN4OMfy8M6M4b":[154,"Zwoele zomernachten",2026,"Rutger van Barneveld"],"0BHp6ElCEZeDDIcJozT76i":[155,"Brak en Blut",2026,"Snollebollekes"],"2YNwOaY3pAi4flU4RXau62":[156,"Baco in Monaco",2026,"Ferry de Lits"],"3ExJPD7Xwv89wM510ShJzI":[157,"Zeg Eens AAA!",2026,"CV De Wèggooiers"]};
+const TOTAL = Object.keys(CARDS).length;
 const SCOPES = 'user-modify-playback-state user-read-playback-state';
 const REDIRECT = location.origin + location.pathname;
 const LS = { get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
-const view = document.getElementById('view');
+const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let current = null, playing = false, deviceId = LS.get('deviceId');
+const ICON = {
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',
+  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>',
+  spotify:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-8.9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 0 1-1 .3c-2.8-1.7-7-2.2-10.3-1.2a.8.8 0 1 1-.4-1.5c3.7-1.1 8.4-.6 11.5 1.4.3.2.4.7.2 1zm.1-2.8C14.6 9 9.1 8.8 6 9.8a.9.9 0 1 1-.5-1.8c3.6-1.1 9.6-.9 13.4 1.4a.9.9 0 0 1-1 1.5z"/></svg>'
+};
+
+let current = null, playing = false, pending = null, deviceId = LS.get('deviceId');
+let played = new Set(JSON.parse(LS.get('played') || '[]'));
+
+// ---------- Screen helpers ----------
+function setCount() { $('count').textContent = played.size ? `${played.size} van ${TOTAL} gespeeld` : `${TOTAL} kaarten`; }
+function flip(on) { $('card').classList.toggle('flipped', on); }
+function slot(html) { $('slot').innerHTML = html; }
+function status(html) { $('status').innerHTML = html || ''; }
+function actions(html) { $('actions').innerHTML = html; }
+function on(id, fn) { const el = $(id); if (el) el.onclick = fn; }
+const Q = '<span class="q" aria-hidden="true">?</span>';
 
 // ---------- Spotify login (PKCE) ----------
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -90,15 +164,13 @@ async function login() {
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
   LS.set('verifier', verifier);
   const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-  const q = new URLSearchParams({ client_id:LS.get('clientId'), response_type:'code', redirect_uri:REDIRECT,
-    code_challenge_method:'S256', code_challenge:challenge, scope:SCOPES });
-  location.href = 'https://accounts.spotify.com/authorize?' + q;
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id:LS.get('clientId'),
+    response_type:'code', redirect_uri:REDIRECT, code_challenge_method:'S256', code_challenge:challenge, scope:SCOPES });
 }
 async function tokenRequest(params) {
   const r = await fetch('https://accounts.spotify.com/api/token', { method:'POST',
-    headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body:new URLSearchParams({ client_id:LS.get('clientId'), ...params }) });
-  if (!r.ok) throw new Error('Inloggen mislukt (' + r.status + ')');
+    headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams({ client_id:LS.get('clientId'), ...params }) });
+  if (!r.ok) throw new Error('Inloggen bij Spotify is mislukt. Controleer de Client ID en de Redirect URI.');
   const t = await r.json();
   LS.set('access', t.access_token);
   if (t.refresh_token) LS.set('refresh', t.refresh_token);
@@ -106,7 +178,7 @@ async function tokenRequest(params) {
 }
 async function handleRedirect() {
   const q = new URLSearchParams(location.search);
-  if (q.get('error')) { history.replaceState({}, '', REDIRECT); throw new Error('Spotify gaf geen toestemming: ' + q.get('error')); }
+  if (q.get('error')) { history.replaceState({}, '', REDIRECT); throw new Error('Je hebt Spotify geen toestemming gegeven.'); }
   if (!q.get('code')) return;
   history.replaceState({}, '', REDIRECT);
   await tokenRequest({ grant_type:'authorization_code', code:q.get('code'), redirect_uri:REDIRECT, code_verifier:LS.get('verifier') });
@@ -121,69 +193,73 @@ async function token() {
 }
 async function api(method, path, body) {
   const t = await token();
-  if (!t) { renderLogin(); throw new Error('Opnieuw inloggen nodig'); }
+  if (!t) { renderLogin('Je bent uitgelogd. Log opnieuw in.'); throw Object.assign(new Error('auth'), { silent:true }); }
   const r = await fetch('https://api.spotify.com/v1' + path, { method,
     headers:{ Authorization:'Bearer ' + t, ...(body ? {'Content-Type':'application/json'} : {}) },
     body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 204) return null;
+  if (r.status === 204 || r.status === 202) return null;
   const data = await r.json().catch(() => null);
-  if (!r.ok) { const e = new Error(data?.error?.message || ('Fout ' + r.status)); e.status = r.status; e.reason = data?.error?.reason; throw e; }
+  if (!r.ok) throw Object.assign(new Error(data?.error?.message || ('Spotify gaf fout ' + r.status)), { status:r.status, reason:data?.error?.reason });
   return data;
 }
 
 // ---------- Playback ----------
-async function pickDevice() {
+async function findDevice() {
   const { devices } = await api('GET', '/me/player/devices');
   const usable = devices.filter(d => !d.is_restricted);
-  const d = usable.find(d => d.is_active) || usable.find(d => d.type === 'Smartphone') || usable[0];
+  const d = usable.find(d => d.is_active) || usable.find(d => d.type === 'Smartphone') || usable[0] || null;
   if (d) { deviceId = d.id; LS.set('deviceId', d.id); }
   return d;
 }
 async function playTrack(id) {
   const body = { uris:['spotify:track:' + id], position_ms:0 };
-  try {
-    await api('PUT', '/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), body);
-  } catch (e) {
-    if (e.status !== 404 && e.reason !== 'NO_ACTIVE_DEVICE') throw e;
-    const d = await pickDevice();
-    if (!d) { const err = new Error('nodevice'); err.nodevice = true; throw err; }
+  try { await api('PUT', '/me/player/play' + (deviceId ? '?device_id=' + deviceId : ''), body); }
+  catch (e) {
+    if (e.silent || (e.status !== 404 && e.reason !== 'NO_ACTIVE_DEVICE')) throw e;
+    const d = await findDevice();
+    if (!d) throw Object.assign(new Error('nodevice'), { nodevice:true });
     await api('PUT', '/me/player/play?device_id=' + d.id, body);
   }
   playing = true;
 }
 async function togglePlay() {
-  try {
-    if (playing) { await api('PUT', '/me/player/pause' + (deviceId ? '?device_id=' + deviceId : '')); playing = false; }
-    else { await api('PUT', '/me/player/play' + (deviceId ? '?device_id=' + deviceId : '')); playing = true; }
-    renderPlaying(false);
-  } catch (e) { renderPlaying(false, e.message); }
+  const was = playing; playing = !playing; paintPlayButtons();
+  try { await api('PUT', '/me/player/' + (was ? 'pause' : 'play') + (deviceId ? '?device_id=' + deviceId : '')); }
+  catch (e) {
+    playing = was; paintPlayButtons();
+    if (e.reason === 'NO_ACTIVE_DEVICE' || e.status === 404) return renderSleeping();
+    if (!e.silent) status(`<span class="warn">${esc(e.message)}</span>`);
+  }
+}
+function paintPlayButtons() {
+  document.querySelectorAll('[data-toggle]').forEach(b => {
+    b.innerHTML = (playing ? ICON.pause : ICON.play) + (b.classList.contains('btn') ? (playing ? 'Pauze' : 'Verder') : '');
+    b.setAttribute('aria-label', playing ? 'Pauzeer' : 'Speel verder');
+  });
 }
 
 // ---------- QR scanning ----------
-const video = document.getElementById('video'), scanner = document.getElementById('scanner'), canvas = document.getElementById('canvas');
+const video = $('video'), scanner = $('scanner'), canvas = $('canvas');
 let stream = null, scanning = false;
-function trackIdFrom(text) {
-  const m = String(text).match(/track[\/:]([A-Za-z0-9]{22})/);
-  return m ? m[1] : null;
-}
+const trackIdFrom = t => (String(t).match(/track[\/:]([A-Za-z0-9]{22})/) || [])[1] || null;
 async function startScan() {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false });
-  } catch (e) { renderHome('Geen toegang tot de camera. Sta cameratoegang toe voor deze website in Safari.'); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false }); }
+  catch (e) { status('<span class="warn">De camera is niet beschikbaar.</span><small>Sta cameratoegang toe: Instellingen › Safari › Camera.</small>'); return; }
   video.srcObject = stream; await video.play();
-  scanner.style.display = 'flex'; scanning = true;
+  scanner.style.display = 'block'; scanning = true;
   const ctx = canvas.getContext('2d', { willReadFrequently:true });
+  let wrong = 0;
   const tick = () => {
     if (!scanning) return;
     if (video.readyState >= 2) {
-      const w = video.videoWidth, h = video.videoHeight, s = Math.min(w, h, 720) / Math.min(w, h);
+      const w = video.videoWidth, h = video.videoHeight, s = Math.min(1, 720 / Math.min(w, h));
       canvas.width = Math.round(w * s); canvas.height = Math.round(h * s);
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(img.data, img.width, img.height, { inversionAttempts:'dontInvert' });
+      const code = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, { inversionAttempts:'dontInvert' });
       if (code) {
         const id = trackIdFrom(code.data);
         if (id) { stopScan(); onScanned(id); return; }
+        if (++wrong === 15) document.querySelector('#scanner .hint').textContent = 'Dit is geen Hitster-kaart';
       }
     }
     requestAnimationFrame(tick);
@@ -192,85 +268,115 @@ async function startScan() {
 }
 function stopScan() {
   scanning = false; scanner.style.display = 'none';
+  document.querySelector('#scanner .hint').textContent = 'Houd de QR-code in het kader';
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
 }
-document.getElementById('cancelScan').onclick = () => { stopScan(); current ? renderPlaying(false) : renderHome(); };
+$('cancelScan').onclick = stopScan;
 
 async function onScanned(id) {
-  current = { id, card: CARDS[id] || null };
-  view.innerHTML = '<p>Nummer starten…</p>';
-  try { await playTrack(id); renderPlaying(false); }
-  catch (e) { e.nodevice ? renderNoDevice() : renderPlaying(false, e.message); }
+  const again = played.has(id);
+  current = { id, card:CARDS[id] || null, again };
+  flip(false);
+  slot('<div class="spinner" role="img" aria-label="Laden"></div>');
+  status('Nummer starten…'); actions('');
+  try {
+    await playTrack(id);
+    played.add(id); LS.set('played', JSON.stringify([...played])); setCount();
+    renderPlaying();
+  } catch (e) {
+    if (e.nodevice) { pending = id; renderSleeping(); }
+    else if (!e.silent) { renderHome(`<span class="warn">Afspelen lukte niet.</span><small>${esc(e.message)}</small>`); }
+  }
 }
 
 // ---------- Screens ----------
 function renderSetup(msg) {
-  view.innerHTML = `
-    <h1>Hitster · Brabant Carnaval</h1>
-    <p>Eenmalig instellen: plak de <b>Client ID</b> van je Spotify-app.</p>
-    <input id="cid" placeholder="Client ID" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(LS.get('clientId') || '')}">
-    <p class="muted">Zet dit adres bij <b>Redirect URIs</b> in je Spotify-app:</p>
-    <code>${esc(REDIRECT)}</code>
-    ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
-    <button id="save">Opslaan</button>`;
-  document.getElementById('save').onclick = () => {
-    const v = document.getElementById('cid').value.trim();
-    if (!/^[0-9a-f]{32}$/i.test(v)) return renderSetup('Dit lijkt geen geldige Client ID (32 tekens).');
+  flip(false); slot(Q);
+  status(msg ? `<span class="warn">${esc(msg)}</span>` : 'Plak de Client ID van je Spotify-app. Dit hoef je maar één keer te doen.');
+  actions(`
+    <input id="cid" placeholder="Client ID" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" value="${esc(LS.get('clientId') || '')}" aria-label="Client ID">
+    <button class="btn" id="save">Opslaan</button>
+    <small style="color:var(--grey);font-size:13px">Redirect URI in je Spotify-app:</small>
+    <code>${esc(REDIRECT)}</code>`);
+  on('save', () => {
+    const v = $('cid').value.trim();
+    if (!/^[0-9a-f]{32}$/i.test(v)) return renderSetup('Een Client ID is 32 tekens lang. Kopieer hem opnieuw uit je Spotify-app.');
     LS.set('clientId', v); renderLogin();
-  };
+  });
 }
 function renderLogin(msg) {
-  view.innerHTML = `
-    <h1>Hitster · Brabant Carnaval</h1>
-    <p>Log in met je Spotify Premium-account.</p>
-    ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
-    <button id="login">Inloggen met Spotify</button>
-    <button class="link" id="reset">Client ID wijzigen</button>`;
-  document.getElementById('login').onclick = login;
-  document.getElementById('reset').onclick = () => renderSetup();
+  flip(false); slot(Q);
+  status(msg ? `<span class="warn">${esc(msg)}</span>` : 'Log in met je Spotify Premium-account om te beginnen.');
+  actions(`<button class="btn" id="login">${ICON.spotify}Inloggen met Spotify</button>
+           <button class="btn quiet" id="reset">Client ID wijzigen</button>`);
+  on('login', login); on('reset', () => renderSetup());
 }
-function renderHome(msg) {
-  view.innerHTML = `
-    <h1>Hitster · Brabant Carnaval</h1>
-    <p class="year" style="font-size:44px">${Object.keys(CARDS).length}</p>
-    <p class="muted">kaartjes · 1960–2026</p>
-    ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
-    <button id="scan">Scan kaart</button>
-    <button class="link" id="logout">Uitloggen</button>`;
-  document.getElementById('scan').onclick = startScan;
-  document.getElementById('logout').onclick = () => { ['access','refresh','expires','deviceId'].forEach(LS.del); deviceId = null; renderLogin(); };
+async function renderHome(msg) {
+  current = null; flip(false); slot(Q); setCount();
+  actions(`<button class="btn" id="scan">${ICON.scan}Scan kaart</button>
+           <div class="row">
+             ${played.size ? '<button class="btn quiet" id="reset">Nieuw spel</button>' : ''}
+             <button class="btn quiet" id="logout">Uitloggen</button>
+           </div>`);
+  on('scan', startScan);
+  on('reset', () => { if (confirm('Alle kaarten weer als ongespeeld markeren?')) { played.clear(); LS.del('played'); renderHome(); } });
+  on('logout', () => { ['access','refresh','expires','deviceId'].forEach(LS.del); deviceId = null; renderLogin(); });
+  if (msg) return status(msg);
+  status('Spotify zoeken…');
+  try {
+    const d = await findDevice();
+    if (current) return;
+    status(d ? `Klaar om te spelen<small>Muziek komt uit ${esc(d.name)}</small>`
+             : `<span class="warn">Spotify slaapt</span><small>Open Spotify, speel even iets af en kom terug. Daarna kun je scannen.</small>`);
+    if (!d) { actions(`<a class="btn" href="spotify:" id="wake">${ICON.spotify}Open Spotify</a>` + $('actions').innerHTML); $('scan').classList.add('secondary'); }
+    on('scan', startScan); on('logout', () => { ['access','refresh','expires','deviceId'].forEach(LS.del); deviceId = null; renderLogin(); });
+    on('reset', () => { if (confirm('Alle kaarten weer als ongespeeld markeren?')) { played.clear(); LS.del('played'); renderHome(); } });
+  } catch (e) { if (!e.silent) status('Klaar om te spelen'); }
 }
-function renderPlaying(revealed, msg) {
-  const c = current?.card;
-  view.innerHTML = `
-    ${revealed && c ? `<span class="nr">#${c[0]}</span>` : ''}
-    ${revealed
-      ? (c ? `<p class="title">${esc(c[1])}</p><p class="year">${c[2]}</p><p class="artist">${esc(c[3])}</p>`
-           : `<p>Dit nummer staat niet in de kaartenlijst.</p>`)
-      : `<div class="eq ${playing ? '' : 'paused'}"><span></span><span></span><span></span><span></span></div>
-         <button class="big" id="toggle" aria-label="${playing ? 'Pauze' : 'Afspelen'}">${playing ? '❚❚' : '▶'}</button>`}
-    ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
-    <div class="row">
-      ${revealed ? `<button class="ghost" id="toggle2">${playing ? 'Pauze' : 'Afspelen'}</button>` : `<button class="ghost" id="reveal">Onthul</button>`}
-      <button id="next">Volgende</button>
-    </div>`;
-  const t = document.getElementById('toggle') || document.getElementById('toggle2');
-  if (t) t.onclick = togglePlay;
-  const r = document.getElementById('reveal'); if (r) r.onclick = () => renderPlaying(true);
-  document.getElementById('next').onclick = startScan;
+function renderPlaying() {
+  flip(false);
+  slot(`<button class="play" data-toggle></button>`);
+  status(current.again ? '<span class="warn">Deze kaart is al eerder gespeeld</span>' : (current.card ? 'Raad het jaar!' : 'Dit nummer staat niet in jullie kaartenlijst.'));
+  actions(`<div class="row">
+             <button class="btn secondary" id="reveal">Onthul</button>
+             <button class="btn" id="next">${ICON.scan}Volgende</button>
+           </div>`);
+  paintPlayButtons();
+  document.querySelector('.play').onclick = togglePlay;
+  on('reveal', renderRevealed); on('next', startScan);
 }
-function renderNoDevice() {
-  view.innerHTML = `
-    <h1>Spotify niet gevonden</h1>
-    <p>Spotify op je iPhone staat in de slaapstand. Open de Spotify-app even, speel een seconde iets af, en kom hier terug.</p>
-    <button id="retry">Opnieuw proberen</button>
-    <button class="link" id="home">Terug</button>`;
-  document.getElementById('retry').onclick = () => onScanned(current.id);
-  document.getElementById('home').onclick = () => renderHome();
+function renderRevealed() {
+  const c = current.card;
+  $('fTitle').textContent = c ? c[1] : 'Onbekend nummer';
+  $('fYear').textContent = c ? c[2] : '?';
+  $('fArtist').textContent = c ? c[3] : '';
+  $('fNr').textContent = c ? '#' + c[0] : '';
+  flip(true);
+  status('');
+  actions(`<div class="row">
+             <button class="btn secondary" data-toggle></button>
+             <button class="btn" id="next">${ICON.scan}Volgende</button>
+           </div>`);
+  paintPlayButtons();
+  document.querySelector('.btn[data-toggle]').onclick = togglePlay;
+  on('next', startScan);
 }
+function renderSleeping() {
+  flip(false); slot(Q);
+  status('<span class="warn">Spotify slaapt</span><small>Tik op Open Spotify, speel een seconde iets af en kom terug. Het nummer start dan vanzelf.</small>');
+  actions(`<a class="btn" href="spotify:" id="wake">${ICON.spotify}Open Spotify</a>
+           <button class="btn quiet" id="back">Terug</button>`);
+  on('back', () => { pending = null; renderHome(); });
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (pending) { const id = pending; pending = null; setTimeout(() => onScanned(id), 400); }
+  else if (!current && LS.get('access') && !scanning && $('scan')) renderHome();
+});
 
 // ---------- Start ----------
 (async () => {
+  setCount();
   try {
     if (!LS.get('clientId')) return renderSetup();
     await handleRedirect();
